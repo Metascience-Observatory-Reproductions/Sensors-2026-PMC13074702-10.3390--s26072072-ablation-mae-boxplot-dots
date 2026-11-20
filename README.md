@@ -12,6 +12,10 @@
 Shengshun Sun, Meitong Chen, Mafangzhou Mo, Xu Yan, Ziyu Xiong, Yang Hu, Yan Zhan. "An Uncertainty-Aware Temporal Transformer for Probabilistic Interval Modeling in Wind Power Forecasting". *Sensors* 2026, 26(7), 2072.
 DOI: [10.3390/s26072072](https://doi.org/10.3390/s26072072). Europe PMC: [PMC13074702](https://europepmc.org/article/PMC/PMC13074702).
 
+## Important
+
+Findings discussed in this README file are presented for informational purposes only. Nothing shown or expressed is intended to be an accusation of misconduct against any party, nor should be used in place of an independent investigation by responsible authorities. We believe the material included here is accurate; however, this material has not been independently verified, audited, or tested. We cannot and do not guarantee that it is error-free. Everything here is based on publicly available information, which may be incomplete or in error. Additional information, such as raw data or clarification by the authors, could affect the information presented and any concerns expressed. So far as we know, none of the authors involved in the production of this material have any financial conflicts of interest with the research or researchers discussed.
+
 ## Dataset
 
 Figure 6 (page 20) is a box plot with six ablation configurations on the horizontal axis and "MAE (Mean Absolute Error)" (0.085 to 0.115) on the vertical axis. Each box carries 30 coloured dots. Table 5 ("Ablation study on key components of the proposed framework") lists MAE as mean ± SD for these configurations (`table5_ablation.csv`). What the paper says:
@@ -106,7 +110,7 @@ Figure 6 of Sun et al. 2026 (CC BY 4.0), with markers added.
 ## Technical notes
 
 - Stream: NumPy's legacy `RandomState` (the global `np.random` functions), seed 42. `normal` uses the polar method, which consumes pairs of uniform doubles with rejection; 180 is even, so no cached normal is left, and the uniform draws that follow come straight after the 180th normal. The screen names the first stream `numpy_legacy:normal:even`, stream positions 0-179, and estimated the chance of such a match at about 10^-75.
-- The screen's own replay kit reports "1 of 172 claimed values reproduced" for this figure: its tolerance (1e-8 in page units) is finer than the 32-bit PDF coordinates allow, and it lists 8 further dots as held at a bound. `replay.py` here uses 0.001 pt and compares all 180 dots.
+- The screen's own replay kit reports "1 of 172 claimed values reproduced" for this figure: its tolerance (1e-8 in page units) is finer than the 32-bit PDF coordinates allow, and it lists 8 further dots as held at a bound. Its table above is in PDF page units (pt: MAE = 0.200728 - 0.000173071 × y_pt), which is why its constants are not round; the round constants are the MAE ones in the program above. `replay.py` here uses 0.001 pt and compares all 180 dots.
 - Axis calibration: the seven y tick marks (0.085 to 0.115, largest residual 4.5e-09) and the six x tick marks (57.52 pt per box).
 
 ## Not explained
@@ -144,6 +148,32 @@ The match was replayed independently and reviewed against the paper's text. The 
 
 **Reading it.** A reproduced column shows that the published numbers equal a generator's output. It does not show how they got there. There can be innocent explanations, such as a placeholder table left in by mistake, a disclosed simulation we missed, or undisclosed anonymisation. The sections above state what the paper says about the values and what is still unexplained.
 
+<!-- rngdetect-kit:start -->
+## Generator details
+
+Every block the `rngdetect` screen matched in this paper, with the call that regenerates it.
+`rngdetect_replay_kit/` replays each block in a fresh session and checks it cell by cell against the
+published values (`published_values.csv` gives each value's sheet and cell). The kit is
+written automatically from the screen's fits and covers only those blocks; the sections above
+cover the rest of the reproduction.
+
+| block | where | Python (NumPy) | MATLAB / R | stream positions | values reproduced |
+|---|---|---|---|---|---|
+| F1B1 | https://pmc-oa-opendata.s3.amazonaws.com/PMC13074702.1/PMC13074702.1.pdf [page 20], y 'p20-fam0' | `np.random.seed(42)`, then `645.5619772885657 + -8.667003959746134 * np.random.standard_normal(30)` | — | 0–29 | 1 of 29 |
+| F1B2 | https://pmc-oa-opendata.s3.amazonaws.com/PMC13074702.1/PMC13074702.1.pdf [page 20], y 'p20-fam0' | `np.random.seed(42)`, then `599.3379673746949 + -8.666972725740239 * np.random.standard_normal(60)` | — | 30–59 | 0 of 29 |
+| F1B3 | https://pmc-oa-opendata.s3.amazonaws.com/PMC13074702.1/PMC13074702.1.pdf [page 20], y 'p20-fam0' | `np.random.seed(42)`, then `616.6719279238307 + -8.666981182110048 * np.random.standard_normal(90)` | — | 60–89 | 0 of 28 |
+| F1B4 | https://pmc-oa-opendata.s3.amazonaws.com/PMC13074702.1/PMC13074702.1.pdf [page 20], y 'p20-fam0' | `np.random.seed(42)`, then `634.0059417922247 + -8.667000076447497 * np.random.standard_normal(120)` | — | 90–119 | 0 of 28 |
+| F1B5 | https://pmc-oa-opendata.s3.amazonaws.com/PMC13074702.1/PMC13074702.1.pdf [page 20], y 'p20-fam0' | `np.random.seed(42)`, then `622.4498802665581 + -8.666976767232102 * np.random.standard_normal(150)` | — | 120–149 | 0 of 28 |
+| F1B6 | https://pmc-oa-opendata.s3.amazonaws.com/PMC13074702.1/PMC13074702.1.pdf [page 20], y 'p20-fam0' | `np.random.seed(42)`, then `610.8939850240354 + -8.666976874804767 * np.random.standard_normal(180)` | — | 150–179 | 0 of 30 |
+
+- **Stream positions** are 0-based draws after seeding. A block starting at position *k* takes
+  the values that follow the first *k* draws; the code draws through the block's last position
+  and keeps the block's slice (see `replay.py`).
+- **Consecutive blocks.** Blocks under one seed whose positions follow on from each other are
+  consistent with one run of the generator drawing them in order.
+- **Normal draws** count standard-normal values (NumPy's legacy polar method, generated in pairs).
+<!-- rngdetect-kit:end -->
+
 ## Files
 
 | file | contents |
@@ -158,6 +188,7 @@ The match was replayed independently and reviewed against the paper's text. The 
 | `checks.py` | the supporting observations above |
 | `make_overlays.py`, `overlays/` | the overlay images |
 | `requirements.txt` | numpy, scipy, pymupdf, matplotlib |
+| `rngdetect_replay_kit/` | the `rngdetect` replay kit: `published_values.csv` (each matched value with its sheet and cell), `replay.py`, and the `compare.csv` they write |
 
 ## Run
 
@@ -167,6 +198,7 @@ python extract_figure_points.py   # needs the open-access article PDF in sources
 python replay.py
 python checks.py
 python make_overlays.py
+cd rngdetect_replay_kit && python replay.py
 ```
 
 **Funding stated** (Funding statement). "This research was funded by National Natural Science Foundation of China grant number 61202479."
